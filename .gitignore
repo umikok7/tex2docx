@@ -4,3 +4,4 @@
 /artifacts/
 /bin/
 *.log
+.idea

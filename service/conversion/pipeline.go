@@ -167,12 +167,21 @@ func (s *Service) convert(ctx context.Context, job *model.Conversion) error {
 		return fmt.Errorf("正文含有文献引用，但未找到 \\bibliography 或 \\addbibresource 声明；请将 .bib 文件一起打包")
 	}
 	// Table numbering is independent of the number of tabular blocks inside one float.
+	tableIDs := map[string]int{}
 	_ = walkAST(ast, func(node map[string]any) error {
 		if node["t"] == "Table" {
 			c, _ := node["c"].([]any)
 			a, _ := c[0].([]any)
 			if len(a) > 0 {
 				if id, ok := a[0].(string); ok {
+					if id != "" {
+						tableIDs[id]++
+						if tableIDs[id] > 1 {
+							a[0] = fmt.Sprintf("%s-part-%d", id, tableIDs[id])
+							c[1] = []any{nil, []any{}}
+							return nil
+						}
+					}
 					if n := p.labels[id]; n != "" {
 						prefixCaption(c[1], "表 "+n+"　")
 					}

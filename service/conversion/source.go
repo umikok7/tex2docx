@@ -179,6 +179,14 @@ func loadProject(filesRoot, main string) (*project, error) {
 		case "usepackage", "RequirePackage", "FloatBarrier":
 			i = c.end
 			continue
+		case "shortstack", "makecell", "thead":
+			// A raw \\\\ inside an unsupported cell macro can be misread as a
+			// table-row separator, dropping the first line. Preserve all text
+			// in one editable cell and let Word wrap it to the available width.
+			content := regexp.MustCompile(`\\\\(?:\[[^\]]*\])?`).ReplaceAllString(c.arg, " ")
+			b.WriteString("{" + content + "}")
+			i = c.end
+			continue
 		case "graphicspath":
 			for _, m := range regexp.MustCompile(`\{([^{}]+)\}`).FindAllStringSubmatch(c.arg, -1) {
 				if _, e := util.LocalPath(p.root, m[1]); e != nil {

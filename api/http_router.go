@@ -6,11 +6,12 @@ import (
 	"path/filepath"
 	"strings"
 
+	"tex2docx-server/api/handler"
+	"tex2docx-server/config"
+
 	"github.com/gin-gonic/gin"
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
-	"tex2docx-server/api/handler"
-	"tex2docx-server/config"
 )
 
 func NewRouter(container *handler.ApiContainer) *gin.Engine {
@@ -23,12 +24,14 @@ func NewRouter(container *handler.ApiContainer) *gin.Engine {
 	})
 	h := handler.NewConversionHandler(container.Conversion, config.GetAll().Conversion.MaxUpload)
 	v1 := r.Group("/api/v1/conversions")
-	v1.POST("", h.Upload)
-	v1.GET("/:id", h.Get)
-	v1.POST("/:id/start", h.Start)
-	v1.GET("/:id/download", h.Download)
-	v1.GET("/:id/report", h.Report)
-	r.GET("/api/openapi.json", func(c *gin.Context) { c.File(filepath.Join(config.GetAll().Conversion.AssetsDir, "openapi.json")) })
+	{
+		v1.POST("", h.Upload)
+		v1.GET("/:id", h.Get)
+		v1.POST("/:id/start", h.Start)
+		v1.GET("/:id/download", h.Download)
+		v1.GET("/:id/report", h.Report)
+		r.GET("/api/openapi.json", func(c *gin.Context) { c.File(filepath.Join(config.GetAll().Conversion.AssetsDir, "openapi.json")) })
+	}
 	if gin.Mode() != gin.ReleaseMode {
 		r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler, ginSwagger.URL("/api/openapi.json")))
 	}

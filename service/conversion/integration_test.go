@@ -39,7 +39,7 @@ func TestRealPandocPreservesMathBibliographyAndMainSelection(t *testing.T) {
 	var archive bytes.Buffer
 	w := zip.NewWriter(&archive)
 	for name, content := range map[string]string{
-		"paper/main.tex":  `\documentclass{book}\usepackage{amsmath}\begin{document}\chapter{可编辑正文}\begin{equation}E=mc^2\label{eq:energy}\end{equation}式\eqref{eq:energy}见文献\cite{example}. Unsupported $\notarealmacro{x}$.\bibliography{refs}\appendix\chapter{附录内容}\end{document}`,
+		"paper/main.tex":  `\documentclass{book}\usepackage{amsmath}\begin{document}\chapter{可编辑正文}\begin{equation}E=mc^2\label{eq:energy}\end{equation}式\eqref{eq:energy}见文献\cite{example}. Unsupported $\notarealmacro{x}$.\begin{table}\caption{Native result}\label{tab:result}\begin{tabular}{lr}\toprule\shortstack{训练时间/步\\（ms）}&Value\\\midrule Run&$1\pm2$\\\bottomrule\end{tabular}\end{table}\bibliography{refs}\appendix\chapter{附录内容}\end{document}`,
 		"paper/other.tex": `\documentclass{article}\begin{document}Other\end{document}`,
 		"paper/refs.bib":  `@article{example, author={Ada Lovelace},title={Editable Research},journal={Example Journal},year={2024},volume={1},pages={1--4}}`,
 	} {
@@ -100,7 +100,7 @@ func TestRealPandocPreservesMathBibliographyAndMainSelection(t *testing.T) {
 	if !strings.Contains(xml, "<m:oMath>") {
 		t.Error("no native Word formula")
 	}
-	for _, want := range []string{"Editable Research", "参考文献", "附录 A", "(1.1)", `\notarealmacro{x}`} {
+	for _, want := range []string{"Editable Research", "参考文献", "附录 A", "(1.1)", `\notarealmacro{x}`, "训练时间/步", "（ms）", "Native result"} {
 		if !strings.Contains(content, want) {
 			t.Errorf("DOCX missing %q", want)
 		}
